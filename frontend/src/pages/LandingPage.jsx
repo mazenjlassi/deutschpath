@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import Brand from '../components/Brand.jsx';
+import { useOptionalAuth } from '../context/AuthContext.jsx';
 
 const STATS = [
   { value: '40', label: 'guided lessons' },
@@ -102,6 +103,9 @@ const STEPS = [
 ];
 
 export default function LandingPage() {
+  const auth = useOptionalAuth();
+  const user = auth?.user || null;
+
   return (
     <div className="landing">
       <a className="skip-link" href="#main-content">
@@ -117,13 +121,22 @@ export default function LandingPage() {
             <a href="#how-it-works">How it works</a>
           </nav>
           <div className="landing__nav-actions">
-            <Link to="/login" className="btn btn--ghost">
-              Log in
-            </Link>
-            <Link to="/register" className="btn btn--primary">
-              Start free
-              <ArrowRight aria-hidden="true" />
-            </Link>
+            {user ? (
+              <Link to="/dashboard" className="btn btn--primary">
+                Open dashboard
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn--ghost">
+                  Log in
+                </Link>
+                <Link to="/register" className="btn btn--primary">
+                  Start free
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -146,13 +159,27 @@ export default function LandingPage() {
               </p>
 
               <div className="landing__hero-actions">
-                <Link to="/register" className="btn btn--primary btn--lg">
-                  Start learning free
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-                <Link to="/login" className="btn btn--secondary btn--lg">
-                  I already have an account
-                </Link>
+                {user ? (
+                  <>
+                    <Link to="/dashboard" className="btn btn--primary btn--lg">
+                      Continue learning
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                    <Link to="/learn" className="btn btn--secondary btn--lg">
+                      View the learning path
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/register" className="btn btn--primary btn--lg">
+                      Start learning free
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                    <Link to="/login" className="btn btn--secondary btn--lg">
+                      I already have an account
+                    </Link>
+                  </>
+                )}
               </div>
 
               <ul className="landing__hero-points" role="list">
@@ -344,13 +371,27 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="landing__cta-actions">
-                <Link to="/register" className="btn btn--accent btn--lg">
-                  Create free account
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-                <Link to="/login" className="btn btn--secondary btn--lg">
-                  Log in
-                </Link>
+                {user ? (
+                  <>
+                    <Link to="/dashboard" className="btn btn--accent btn--lg">
+                      Go to my dashboard
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                    <Link to="/study-hub" className="btn btn--secondary btn--lg">
+                      Open Study Hub
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/register" className="btn btn--accent btn--lg">
+                      Create free account
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                    <Link to="/login" className="btn btn--secondary btn--lg">
+                      Log in
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -364,8 +405,17 @@ export default function LandingPage() {
           </div>
           <p>English interface · German target language · Built for A0–A2 learners</p>
           <div className="landing__footer-links">
-            <Link to="/login">Log in</Link>
-            <Link to="/register">Create account</Link>
+            {user ? (
+              <>
+                <Link to="/dashboard">Dashboard</Link>
+                <Link to="/learn">Learning path</Link>
+              </>
+            ) : (
+              <>
+                <Link to="/login">Log in</Link>
+                <Link to="/register">Create account</Link>
+              </>
+            )}
           </div>
         </div>
       </footer>

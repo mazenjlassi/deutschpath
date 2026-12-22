@@ -1,5 +1,5 @@
 // DeutschPath database schema
-// Models are introduced in Phase 3 (database schema and authentication).
+// PostgreSQL + Prisma ORM
 
 generator client {
   provider = "prisma-client-js"
@@ -8,4 +8,351 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum Role {
+  LEARNER
+  ADMIN
+}
+
+enum SectionType {
+  OBJECTIVES
+  GRAMMAR
+  EXAMPLES
+  COMMON_MISTAKES
+  PRACTICE
+}
+
+enum WordType {
+  NOUN
+  VERB
+  ADJECTIVE
+  ADVERB
+  PHRASE
+  PRONOUN
+  PREPOSITION
+  CONJUNCTION
+  NUMBER
+  INTERJECTION
+  OTHER
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  FILL_BLANK
+  TRANSLATION_EN_DE
+  SENTENCE_CONSTRUCTION
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ReviewRating {
+  AGAIN
+  HARD
+  GOOD
+  EASY
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(80)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         Role     @default(LEARNER)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  progress           UserProgress[]
+  quizAttempts       QuizAttempt[]
+  vocabularyProgress VocabularyProgress[]
+
+  @@map("users")
+}
+
+model Level {
+  id             Int      @id @default(autoincrement())
+  code           String   @unique @db.VarChar(4)
+  title          String   @db.VarChar(120)
+  subtitle       String   @db.VarChar(180)
+  description    String   @db.Text
+  cefrDescriptor String   @map("cefr_descriptor") @db.Text
+  order          Int      @unique
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  modules    Module[]
+  vocabulary Vocabulary[]
+
+  @@map("levels")
+}
+
+model Module {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique @db.VarChar(100)
+  levelId     Int      @map("level_id")
+  title       String   @db.VarChar(160)
+  description String   @db.Text
+  order       Int
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  level   Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([levelId, order])
+  @@index([levelId])
+  @@map("modules")
+}
+
+model Lesson {
+  id               Int      @id @default(autoincrement())
+  moduleId         Int      @map("module_id")
+  slug             String   @unique @db.VarChar(140)
+  title            String   @db.VarChar(180)
+  description      String   @db.Text
+  order            Int      @unique
+  position         Int
+  estimatedMinutes Int      @default(25) @map("estimated_minutes")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  module     Module          @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  sections   LessonSection[]
+  vocabulary Vocabulary[]
+  quiz       Quiz?
+  progress   UserProgress[]
+
+  @@unique([moduleId, position])
+  @@index([moduleId])
+  @@map("lessons")
+}
+
+model LessonSection {
+  id       Int         @id @default(autoincrement())
+  lessonId Int         @map("lesson_id")
+  type     SectionType
+  title    String      @db.VarChar(160)
+  content  Json
+  order    Int
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, type])
+  @@unique([lessonId, order])
+  @@index([lessonId])
+  @@map("lesson_sections")
+}
+
+model Vocabulary {
+  id            Int      @id @default(autoincrement())
+  german        String   @db.VarChar(160)
+  english       String   @db.VarChar(200)
+  article       String?  @db.VarChar(8)
+  plural        String?  @db.VarChar(160)
+  pronunciation String   @db.VarChar(160)
+  levelId       Int      @map("level_id")
+  category      String   @db.VarChar(80)
+  wordType      WordType @map("word_type")
+  exampleDe     String?  @map("example_de") @db.Text
+  exampleEn     String?  @map("example_en") @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  level    Level                @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  lessons  Lesson[]
+  progress VocabularyProgress[]
+
+  @@unique([german, wordType])
+  @@index([levelId])
+  @@index([category])
+  @@index([wordType])
+  @@index([german])
+  @@index([english])
+  @@map("vocabulary")
+}
+
+model Quiz {
+  id           Int      @id @default(autoincrement())
+  lessonId     Int      @unique @map("lesson_id")
+  title        String   @db.VarChar(180)
+  description  String   @db.Text
+  passingScore Int      @default(70) @map("passing_score")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questions Question[]
+  attempts  QuizAttempt[]
+
+  @@map("quizzes")
+}
+
+model Question {
+  id              Int          @id @default(autoincrement())
+  quizId          Int          @map("quiz_id")
+  type            QuestionType
+  prompt          String       @db.Text
+  context         String?      @db.Text
+  correctAnswer   String?      @map("correct_answer") @db.Text
+  acceptedAnswers Json?        @map("accepted_answers")
+  wordBank        Json?        @map("word_bank")
+  explanation     String       @db.Text
+  points          Int          @default(1)
+  order           Int
+
+  quiz           Quiz                @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options        AnswerOption[]
+  attemptAnswers QuizAttemptAnswer[]
+
+  @@unique([quizId, order])
+  @@index([quizId])
+  @@map("questions")
+}
+
+model AnswerOption {
+  id         Int     @id @default(autoincrement())
+  questionId Int     @map("question_id")
+  text       String  @db.Text
+  isCorrect  Boolean @default(false) @map("is_correct")
+  order      Int
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, order])
+  @@index([questionId])
+  @@map("answer_options")
+}
+
+model UserProgress {
+  id             Int            @id @default(autoincrement())
+  userId         Int            @map("user_id")
+  lessonId       Int            @map("lesson_id")
+  status         ProgressStatus @default(IN_PROGRESS)
+  bestScore      Float?         @map("best_score")
+  attemptsCount  Int            @default(0) @map("attempts_count")
+  lastAccessedAt DateTime       @default(now()) @map("last_accessed_at")
+  completedAt    DateTime?      @map("completed_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId, status])
+  @@index([lessonId])
+  @@map("user_progress")
+}
+
+model QuizAttempt {
+  id             Int           @id @default(autoincrement())
+  userId         Int           @map("user_id")
+  quizId         Int           @map("quiz_id")
+  status         AttemptStatus @default(IN_PROGRESS)
+  score          Int           @default(0)
+  totalPoints    Int           @default(0) @map("total_points")
+  correctAnswers Int           @default(0) @map("correct_answers")
+  totalQuestions Int           @default(0) @map("total_questions")
+  percentage     Float?
+  passed         Boolean?
+  startedAt      DateTime      @default(now()) @map("started_at")
+  completedAt    DateTime?     @map("completed_at")
+
+  user    User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz    Quiz                @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAttemptAnswer[]
+
+  @@index([userId, completedAt])
+  @@index([userId, status])
+  @@index([quizId])
+  @@map("quiz_attempts")
+}
+
+model QuizAttemptAnswer {
+  id           Int      @id @default(autoincrement())
+  attemptId    Int      @map("attempt_id")
+  questionId   Int      @map("question_id")
+  response     Json
+  isCorrect    Boolean  @map("is_correct")
+  pointsEarned Int      @default(0) @map("points_earned")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  attempt  QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@map("quiz_attempt_answers")
+}
+
+model VocabularyProgress {
+  id             Int           @id @default(autoincrement())
+  userId         Int           @map("user_id")
+  vocabularyId   Int           @map("vocabulary_id")
+  repetitions    Int           @default(0)
+  intervalDays   Int           @default(0) @map("interval_days")
+  easeFactor     Float         @default(2.5) @map("ease_factor")
+  dueAt          DateTime      @default(now()) @map("due_at")
+  lastReviewedAt DateTime?     @map("last_reviewed_at")
+  lastRating     ReviewRating? @map("last_rating")
+  lapses         Int           @default(0)
+  timesReviewed  Int           @default(0) @map("times_reviewed")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vocabularyId])
+  @@index([userId, dueAt])
+  @@index([vocabularyId])
+  @@map("vocabulary_progress")
+}
+
+model LearningPlan {
+  id            Int      @id @default(autoincrement())
+  slug          String   @unique @db.VarChar(100)
+  title         String   @db.VarChar(180)
+  subtitle      String   @db.VarChar(240)
+  levelCode     String?  @map("level_code") @db.VarChar(4)
+  durationWeeks Int      @map("duration_weeks")
+  weeklyHours   String   @map("weekly_hours") @db.VarChar(80)
+  description   String   @db.Text
+  focus         String   @db.VarChar(220)
+  schedule      Json
+  dailyRoutine  Json     @map("daily_routine")
+  sourceNote    String?  @map("source_note") @db.Text
+  order         Int
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("learning_plans")
+}
+
+model QuickTip {
+  id         Int      @id @default(autoincrement())
+  slug       String   @unique @db.VarChar(100)
+  title      String   @db.VarChar(180)
+  category   String   @db.VarChar(80)
+  summary    String   @db.Text
+  points     Json
+  examples   Json?
+  sourceNote String?  @map("source_note") @db.Text
+  order      Int
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@map("quick_tips")
 }
