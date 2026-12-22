@@ -1,0 +1,87 @@
+:root {
+  color-scheme: light;
+
+  /* Brand palette */
+  --color-bg: #f6f4ee;
+  --color-bg-deep: #eeebe2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f2f0e9;
+  --color-ink: #18231d;
+  --color-ink-soft: #425148;
+  --color-muted: #6c7971;
+  --color-border: #e3e0d6;
+  --color-border-strong: #cbc7ba;
+
+  --color-primary: #1f6a52;
+  --color-primary-dark: #164c3b;
+  --color-primary-darker: #103829;
+  --color-primary-soft: #e5f1eb;
+  --color-primary-tint: #f1f8f4;
+
+  --color-accent: #e7a93b;
+  --color-accent-dark: #a96c0e;
+  --color-accent-soft: #fbf1dc;
+
+  --color-danger: #bf423a;
+  --color-danger-dark: #97312b;
+  --color-danger-soft: #fbeae8;
+
+  --color-success: #1f7a4d;
+  --color-success-soft: #e4f3ea;
+
+  --color-info: #2c6288;
+  --color-info-soft: #e8f1f8;
+
+  --color-gender-der: #2f6690;
+  --color-gender-die: #b6453d;
+  --color-gender-das: #237a58;
+
+  /* Sidebar */
+  --sidebar-width: 268px;
+  --sidebar-bg: #14382c;
+  --sidebar-bg-deep: #0e2a21;
+  --sidebar-text: #edf5f0;
+  --sidebar-muted: #a3bcb1;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+
+  /* Typography */
+  --font-sans: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  /* Spacing & shape */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(24, 35, 29, 0.05);
+  --shadow-sm: 0 1px 2px rgba(24, 35, 29, 0.04), 0 6px 18px rgba(24, 35, 29, 0.05);
+  --shadow-md: 0 12px 34px rgba(24, 35, 29, 0.09);
+  --shadow-lg: 0 26px 60px rgba(16, 45, 34, 0.16);
+
+  --topbar-height: 68px;
+  --transition-fast: 140ms ease;
+  --transition-base: 220ms ease;
+}
