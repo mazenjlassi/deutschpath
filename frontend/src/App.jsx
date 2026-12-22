@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import LearnPage from './pages/LearnPage.jsx';
 import LevelPage from './pages/LevelPage.jsx';
 import LessonPage from './pages/LessonPage.jsx';
+import StudyHubPage from './pages/StudyHubPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import ProtectedRoute from './components/routing/ProtectedRoute.jsx';
 import PublicOnlyRoute from './components/routing/PublicOnlyRoute.jsx';
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/levels/:code" element={<LevelPage />} />
           <Route path="/lessons/:slug" element={<LessonPage />} />
+          <Route path="/study-hub" element={<StudyHubPage />} />
         </Route>
       </Route>
 

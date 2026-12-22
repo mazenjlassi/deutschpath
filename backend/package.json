@@ -5,6 +5,9 @@
   "type": "module",
   "description": "DeutschPath REST API – Express, Prisma, PostgreSQL",
   "main": "src/server.js",
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
