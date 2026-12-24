@@ -9,6 +9,9 @@ import LessonPage from './pages/LessonPage.jsx';
 import StudyHubPage from './pages/StudyHubPage.jsx';
 import QuizPage from './pages/QuizPage.jsx';
 import ResultPage from './pages/ResultPage.jsx';
+import VocabularyPage from './pages/VocabularyPage.jsx';
+import FlashcardsPage from './pages/FlashcardsPage.jsx';
+import ReviewPage from './pages/ReviewPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import ProtectedRoute from './components/routing/ProtectedRoute.jsx';
 import PublicOnlyRoute from './components/routing/PublicOnlyRoute.jsx';
@@ -33,6 +36,9 @@ export default function App() {
           <Route path="/lessons/:slug/quiz" element={<QuizPage />} />
           <Route path="/quiz/results/:attemptId" element={<ResultPage />} />
           <Route path="/study-hub" element={<StudyHubPage />} />
+          <Route path="/vocabulary" element={<VocabularyPage />} />
+          <Route path="/flashcards" element={<FlashcardsPage />} />
+          <Route path="/review" element={<ReviewPage />} />
         </Route>
       </Route>
 

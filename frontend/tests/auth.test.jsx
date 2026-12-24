@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App.jsx';
 import { AuthProvider } from '../src/context/AuthContext.jsx';
 import { authApi } from '../src/api/auth.api.js';
+import { vocabularyApi } from '../src/api/vocabulary.api.js';
 
 vi.mock('../src/api/auth.api.js', () => ({
   authApi: {
@@ -12,6 +13,12 @@ vi.mock('../src/api/auth.api.js', () => ({
     login: vi.fn(),
     register: vi.fn(),
     logout: vi.fn(),
+  },
+}));
+
+vi.mock('../src/api/vocabulary.api.js', () => ({
+  vocabularyApi: {
+    getSummary: vi.fn(),
   },
 }));
 
@@ -36,6 +43,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   authApi.getMe.mockRejectedValue({ response: { status: 401 } });
   authApi.logout.mockResolvedValue({ data: { message: 'Signed out successfully' } });
+  vocabularyApi.getSummary.mockResolvedValue({ data: { summary: { dueCount: 0 } } });
 });
 
 describe('authentication flow', () => {
@@ -122,6 +130,29 @@ describe('authentication flow', () => {
     renderApp('/login');
 
     expect(await screen.findByRole('heading', { name: /your german path starts here/i })).toBeInTheDocument();
+  });
+
+  it('shows the due review count in the layout and refreshes it after reviews', async () => {
+    authApi.getMe.mockResolvedValue({ data: { user: learner } });
+    vocabularyApi.getSummary.mockResolvedValue({ data: { summary: { dueCount: 3 } } });
+    renderApp('/dashboard');
+
+    expect(await screen.findByLabelText('3 cards due')).toHaveTextContent('3');
+    expect(screen.getByRole('link', { name: /review due: 3 cards/i })).toHaveAttribute('href', '/review');
+
+    vocabularyApi.getSummary.mockResolvedValue({ data: { summary: { dueCount: 0 } } });
+    act(() => {
+      window.dispatchEvent(new CustomEvent('deutschpath:vocab-updated'));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText(/cards due/i)).not.toBeInTheDocument();
+    });
+    const reviewLinks = screen.getAllByRole('link', { name: /^review due$/i });
+    expect(reviewLinks.length).toBeGreaterThanOrEqual(1);
+    for (const link of reviewLinks) {
+      expect(link).toHaveAttribute('href', '/review');
+    }
   });
 
   it('signs out, clears the session and returns to the login page', async () => {
