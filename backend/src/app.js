@@ -8,6 +8,7 @@ import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import courseRoutes from './routes/course.routes.js';
 import studyHubRoutes from './routes/studyHub.routes.js';
+import quizRoutes from './routes/quiz.routes.js';
 
 export function createApp() {
   const app = express();
@@ -26,6 +27,7 @@ export function createApp() {
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/study-hub', studyHubRoutes);
+  app.use('/api', quizRoutes);
   app.use('/api', courseRoutes);
 
   app.use(notFoundHandler);
