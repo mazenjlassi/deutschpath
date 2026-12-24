@@ -12,6 +12,7 @@ import ResultPage from './pages/ResultPage.jsx';
 import VocabularyPage from './pages/VocabularyPage.jsx';
 import FlashcardsPage from './pages/FlashcardsPage.jsx';
 import ReviewPage from './pages/ReviewPage.jsx';
+import ProgressPage from './pages/ProgressPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import ProtectedRoute from './components/routing/ProtectedRoute.jsx';
 import PublicOnlyRoute from './components/routing/PublicOnlyRoute.jsx';
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/vocabulary" element={<VocabularyPage />} />
           <Route path="/flashcards" element={<FlashcardsPage />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
         </Route>
       </Route>
 

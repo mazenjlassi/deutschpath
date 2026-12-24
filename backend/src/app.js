@@ -10,6 +10,7 @@ import courseRoutes from './routes/course.routes.js';
 import studyHubRoutes from './routes/studyHub.routes.js';
 import quizRoutes from './routes/quiz.routes.js';
 import vocabularyRoutes from './routes/vocabulary.routes.js';
+import progressRoutes from './routes/progress.routes.js';
 
 export function createApp() {
   const app = express();
@@ -29,6 +30,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/study-hub', studyHubRoutes);
   app.use('/api/vocabulary', vocabularyRoutes);
+  app.use('/api/progress', progressRoutes);
   app.use('/api', quizRoutes);
   app.use('/api', courseRoutes);
 

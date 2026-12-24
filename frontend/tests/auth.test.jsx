@@ -6,6 +6,7 @@ import App from '../src/App.jsx';
 import { AuthProvider } from '../src/context/AuthContext.jsx';
 import { authApi } from '../src/api/auth.api.js';
 import { vocabularyApi } from '../src/api/vocabulary.api.js';
+import { progressApi } from '../src/api/progress.api.js';
 
 vi.mock('../src/api/auth.api.js', () => ({
   authApi: {
@@ -22,11 +23,48 @@ vi.mock('../src/api/vocabulary.api.js', () => ({
   },
 }));
 
+vi.mock('../src/api/progress.api.js', () => ({
+  progressApi: {
+    getOverview: vi.fn(),
+    getQuizHistory: vi.fn(),
+  },
+}));
+
 const learner = {
   id: 7,
   name: 'Mara Vogel',
   email: 'mara@example.com',
   createdAt: '2026-01-01T10:00:00.000Z',
+};
+
+const emptyOverview = {
+  summary: {
+    totalLessons: 40,
+    completedLessons: 0,
+    inProgressLessons: 0,
+    lessonCompletionPercent: 0,
+    totalQuizzes: 40,
+    totalAttempts: 0,
+    completedAttempts: 0,
+    passedAttempts: 0,
+    averageScore: null,
+    bestScore: null,
+    passRate: null,
+    reviewedVocabulary: 0,
+    masteredVocabulary: 0,
+    dueVocabulary: 0,
+  },
+  levels: [],
+  vocabulary: {
+    total: 1132,
+    reviewedCount: 0,
+    newCount: 1132,
+    dueCount: 0,
+    learningCount: 0,
+    masteredCount: 0,
+  },
+  nextLesson: null,
+  recentAttempts: [],
 };
 
 function renderApp(initialPath = '/login') {
@@ -44,6 +82,7 @@ beforeEach(() => {
   authApi.getMe.mockRejectedValue({ response: { status: 401 } });
   authApi.logout.mockResolvedValue({ data: { message: 'Signed out successfully' } });
   vocabularyApi.getSummary.mockResolvedValue({ data: { summary: { dueCount: 0 } } });
+  progressApi.getOverview.mockResolvedValue({ data: emptyOverview });
 });
 
 describe('authentication flow', () => {
@@ -57,7 +96,7 @@ describe('authentication flow', () => {
     authApi.getMe.mockResolvedValue({ data: { user: learner } });
     renderApp('/dashboard');
 
-    expect(await screen.findByRole('heading', { name: /your german path starts here/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /welcome back, mara/i })).toBeInTheDocument();
     expect(screen.getByText('Mara Vogel')).toBeInTheDocument();
   });
 
@@ -73,7 +112,7 @@ describe('authentication flow', () => {
     await waitFor(() => {
       expect(authApi.login).toHaveBeenCalledWith({ email: 'mara@example.com', password: 'German123' });
     });
-    expect(await screen.findByRole('heading', { name: /your german path starts here/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /welcome back, mara/i })).toBeInTheDocument();
   });
 
   it('shows the server error when credentials are rejected', async () => {
@@ -122,14 +161,14 @@ describe('authentication flow', () => {
         password: 'German123',
       });
     });
-    expect(await screen.findByRole('heading', { name: /your german path starts here/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /welcome back, mara/i })).toBeInTheDocument();
   });
 
   it('redirects signed-in users away from public-only pages', async () => {
     authApi.getMe.mockResolvedValue({ data: { user: learner } });
     renderApp('/login');
 
-    expect(await screen.findByRole('heading', { name: /your german path starts here/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /welcome back, mara/i })).toBeInTheDocument();
   });
 
   it('shows the due review count in the layout and refreshes it after reviews', async () => {
